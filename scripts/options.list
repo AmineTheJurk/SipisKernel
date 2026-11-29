@@ -8,3 +8,17 @@ INTERRUPTS|y||Interrupts and CPU exception handling
 TIMER|y|INTERRUPTS|PIT timer (100 Hz)
 KEYBOARD|y|INTERRUPTS|PS/2 keyboard driver
 ELF|y||ELF32 binary support (runs boot modules)
+ETH|y||Ethernet drivers
+# name|default|depends on|description|submenu   (sorted by vendor)
+ETH_PCN|y|ETH|AMD        pcn  PCnet-PCI          [QEMU pcnet]|ETH
+ETH_DC|y|ETH|DEC        dc   21x4x Tulip        [QEMU tulip]|ETH
+ETH_EM|y|ETH|Intel      em   PRO/1000           [QEMU e1000]|ETH
+ETH_FXP|y|ETH|Intel      fxp  PRO/100            [QEMU i82559er]|ETH
+ETH_NE|y|ETH|NE2000     ne   PCI clones         [QEMU ne2k_pci]|ETH
+ETH_RE|y|ETH|Realtek    re   8139C+             [QEMU rtl8139]|ETH
+ETH_RL|y|ETH|Realtek    rl   8139               [QEMU rtl8139]|ETH
+ETH_GEM|y|ETH|Sun        gem  GEM / Apple GMAC   [QEMU sungem]|ETH
+ETH_HME|y|ETH|Sun        hme  Happy Meal         [QEMU sunhme]|ETH
+ETH_VR|y|ETH|VIA        vr   Rhine              [not in QEMU]|ETH
+ETH_VIO|y|ETH|VirtIO     vio  virtio-net         [QEMU virtio-net-pci]|ETH
+ETH_VMX|y|ETH|VMware     vmx  vmxnet3            [QEMU vmxnet3]|ETH

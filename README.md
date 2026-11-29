@@ -52,3 +52,29 @@ Bochs/QEMU video adapter at 800x600x32.
     drivers/      serial, VGA text, framebuffer, timer, keyboard
     scripts/      configuration menu and option list
     examples/     sample ELF program
+
+## Ethernet
+
+Open **Ethernet drivers** in `make newconfig` to pick drivers. Each one is a
+small polled rewrite based on the OpenBSD driver of the same name, with the
+original notices kept at the top of the file. At boot the kernel drives the
+first supported card and sends one ARP request to check it.
+
+    make run NIC=e1000          # em  (default)
+    make run NIC=rtl8139        # re, or rl if re is disabled
+    make run NIC=pcnet          # pcn
+    make run NIC=ne2k_pci       # ne
+    make run NIC=tulip          # dc
+    make run NIC=i82559er       # fxp
+    make run NIC=virtio-net-pci # vio
+    make run NIC=vmxnet3        # vmx
+    make run NIC=sunhme         # hme
+    make run NIC=sungem         # gem
+
+The vr (VIA Rhine) driver has no QEMU model, so it needs real hardware.
+The pcn, rl, re, dc and vr notices include the old BSD advertising clause; the others
+have their own terms. Check them before redistributing: those files are not
+covered by this repository's MIT licence alone.
+
+There is no TCP/IP stack. These
+drivers have not been tested on real hardware.
