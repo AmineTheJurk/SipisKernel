@@ -8,10 +8,10 @@ Needs GNU make and bash, plus:
 
 - **Linux / WSL:** gcc with `-m32` support and GNU binutils.
 - **Windows (MSYS2 UCRT64):** Clang and LLD, because the Windows gcc cannot
-  produce ELF files.
+  produce ELF files. Open the **MSYS2 UCRT64** terminal (not MINGW64) and
+  install all dependencies:
 
-      pacman -S make mingw-w64-ucrt-x86_64-clang mingw-w64-ucrt-x86_64-lld
-      pacman -S mingw-w64-ucrt-x86_64-qemu    # only needed for make run
+      pacman -S --needed git make mingw-w64-ucrt-x86_64-clang mingw-w64-ucrt-x86_64-lld mingw-w64-ucrt-x86_64-qemu
 
 Run `make clean` after switching compilers.
 
