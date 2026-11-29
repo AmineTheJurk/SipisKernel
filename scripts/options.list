@@ -1,0 +1,10 @@
+# NAME|default|depends on|description
+SERIAL|y||Serial port (COM1) output
+VGA_TEXT|y||VGA text mode console
+FRAMEBUFFER|y||Framebuffer driver and text console
+FB_BOCHS|y|FRAMEBUFFER|Bochs/QEMU video adapter driver
+FB_TEST|y|FRAMEBUFFER|Colour bars at boot
+INTERRUPTS|y||Interrupts and CPU exception handling
+TIMER|y|INTERRUPTS|PIT timer (100 Hz)
+KEYBOARD|y|INTERRUPTS|PS/2 keyboard driver
+ELF|y||ELF32 binary support (runs boot modules)
