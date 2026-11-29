@@ -11,7 +11,7 @@ while IFS='|' read -r name def dep desc; do
     [[ -z $name || $name == \#* ]] && continue
     NAMES+=("$name"); DEPS+=("$dep"); DESCS+=("$desc")
     VAL[$name]=$def
-done < scripts/options.list
+done < <(tr -d '\r' < scripts/options.list)
 
 load() {
     [[ -f $CONF ]] || return 0

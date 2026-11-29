@@ -9,8 +9,16 @@ BUILD       := build
 KERNEL      := $(ARCH_DIR)/sipiskernel.elf
 GENCONF     := include/generated/config.h $(BUILD)/config.mk
 
-CC     := gcc
-LD     := ld
+# The kernel must be built as ELF. A Linux gcc does that; Windows (MSYS2) and
+# macOS compilers do not, so use Clang and LLD there.
+HOST := $(shell gcc -dumpmachine 2>/dev/null)
+ifneq (,$(findstring linux,$(HOST)))
+CC := gcc
+LD := ld
+else
+CC := clang --target=i686-elf
+LD := ld.lld
+endif
 CFLAGS := -m32 -march=i686 -std=gnu11 -O2 -Wall -Wextra \
           -ffreestanding -fno-pie -fno-pic -fno-stack-protector \
           -fno-asynchronous-unwind-tables -fcf-protection=none \
@@ -37,6 +45,8 @@ oldconfigfile:
 # Regenerate the headers first, then build in a second make so that the
 # object list always matches the current configuration.
 compilenow:
+	@command -v $(firstword $(CC)) >/dev/null && command -v $(firstword $(LD)) >/dev/null || \
+	  { echo "Missing $(firstword $(CC)) or $(firstword $(LD)). See 'Build' in README.md." >&2; exit 1; }
 	@bash scripts/config.sh generate
 	@$(MAKE) --no-print-directory link
 
@@ -72,10 +82,10 @@ $(BUILD)/%.o: %.S $(GENCONF)
 FORCE:
 
 example: examples/hello.elf
-examples/hello.elf: examples/hello.c include/sipis_api.h
+examples/hello.elf: examples/hello.c examples/hello.ld include/sipis_api.h
 	@mkdir -p $(BUILD)/examples
 	$(CC) $(CFLAGS) -c $< -o $(BUILD)/examples/hello.o
-	$(LD) -m elf_i386 -nostdlib -z noexecstack -Ttext-segment=0x400000 -e _start -o $@ $(BUILD)/examples/hello.o
+	$(LD) -m elf_i386 -nostdlib -z noexecstack -T examples/hello.ld -o $@ $(BUILD)/examples/hello.o
 
 run: compilenow example
 	qemu-system-i386 -kernel $(KERNEL) -initrd examples/hello.elf -serial stdio
