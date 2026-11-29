@@ -4,7 +4,16 @@ A small 32-bit x86 kernel (Multiboot 1). It is a kernel only: no shell, no user 
 
 ## Build
 
-Needs GNU make, bash, gcc with `-m32` support and GNU binutils.
+Needs GNU make and bash, plus:
+
+- **Linux / WSL:** gcc with `-m32` support and GNU binutils.
+- **Windows (MSYS2 UCRT64):** Clang and LLD, because the Windows gcc cannot
+  produce ELF files.
+
+      pacman -S make mingw-w64-ucrt-x86_64-clang mingw-w64-ucrt-x86_64-lld
+      pacman -S mingw-w64-ucrt-x86_64-qemu    # only needed for make run
+
+Run `make clean` after switching compilers.
 
     make newconfig      # Up/Down or J/K, Y enable, N disable, S save, E exit
     make oldconfigfile  # use the existing .configcompile
