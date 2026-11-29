@@ -1,6 +1,9 @@
 # SipisKernel
 
 A small 32-bit x86 kernel (Multiboot 1). It is a kernel only: no shell, no user space.
+Projects That Use SipisKernel : 
+[SipisOS](https://github.com/AmineTheJurk/SipisOS)
+
 
 ## Build
 
