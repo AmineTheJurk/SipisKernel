@@ -86,7 +86,7 @@ has_submenu() {
 menu() {
     if [[ ! -t 0 ]]; then echo "newconfig needs an interactive terminal." >&2; exit 1; fi
     load; resolve
-    local page="" cur=0 back=0 msg="" dirty=0 key rest i n mark ptr extra count idx
+    local page="" title="" cur=0 back=0 msg="" dirty=0 key rest i n mark ptr extra count idx
     local -a items
     while true; do
         items=()
@@ -100,7 +100,7 @@ menu() {
             echo "Up/Down (J/K): move   Y: enable   N: disable   Enter: open submenu"
             echo "S: save   E: exit"
         else
-            echo "=== Ethernet drivers ==="
+            echo "=== $title ==="
             echo "Up/Down (J/K): move   Y: enable   N: disable   B: back"
             echo "S: save   E: exit"
         fi
@@ -110,18 +110,13 @@ menu() {
             mark=' '; [[ ${VAL[${NAMES[$i]}]} == y ]] && mark='*'
             ptr=' ';  [[ $n -eq $cur ]] && ptr='>'
             extra=""
-            if has_submenu "${NAMES[$i]}"; then
-                extra="  --->"
-            elif [[ -z $page && -n ${DEPS[$i]} ]]; then
-                extra="  (needs ${DEPS[$i]})"
-            fi
-            if [[ -z $page ]]; then
-                printf ' %s [%s] %-12s %s%s\n' "$ptr" "$mark" "${NAMES[$i]}" "${DESCS[$i]}" "$extra"
-            else
-                printf ' %s [%s] %s\n' "$ptr" "$mark" "${DESCS[$i]}"
-            fi
+            if has_submenu "${NAMES[$i]}"; then extra="  --->"; fi
+            printf ' %s [%s] %s%s\n' "$ptr" "$mark" "${DESCS[$i]}" "$extra"
         done
         echo
+        if [[ -z $page ]]; then
+            echo "Always built: console, interrupts, timer, keyboard, ELF loader"
+        fi
         echo "$msg"
         IFS= read -rsn1 key || break
         msg=""
@@ -140,7 +135,7 @@ menu() {
             j|J) cur=$(( (cur + 1) % count )) ;;
             y|Y) enable "$idx"; dirty=1; cur=$(( (cur + 1) % count )) ;;
             n|N) VAL[${NAMES[$idx]}]=n; resolve; dirty=1; cur=$(( (cur + 1) % count )) ;;
-            "")  if has_submenu "${NAMES[$idx]}"; then page=${NAMES[$idx]}; back=$cur; cur=0; fi ;;
+            "")  if has_submenu "${NAMES[$idx]}"; then page=${NAMES[$idx]}; title=${DESCS[$idx]}; back=$cur; cur=0; fi ;;
             b|B) if [[ -n $page ]]; then page=""; cur=$back; fi ;;
             s|S) save; dirty=0; msg="Saved to $CONF" ;;
             e|E) break ;;

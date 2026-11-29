@@ -1,32 +1,24 @@
-/* Sends text to whichever outputs were configured */
+/* Sends text to serial and to the screen */
 #include "drivers.h"
 #include "kernel.h"
 
 void console_init(void)
 {
-#ifdef CONFIG_SERIAL
     serial_init();
-#endif
-#ifdef CONFIG_VGA_TEXT
     vga_init();
-#endif
 }
 
 void console_putc(char c)
 {
     (void)c;
-#ifdef CONFIG_SERIAL
     serial_putc(c);
-#endif
 #ifdef CONFIG_FRAMEBUFFER
     if (fb_active()) {
         fb_putc(c);
         return;                 /* text mode is not visible in graphics */
     }
 #endif
-#ifdef CONFIG_VGA_TEXT
     vga_putc(c);
-#endif
 }
 
 void console_write(const char *s)
