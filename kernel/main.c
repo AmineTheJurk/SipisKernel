@@ -1,0 +1,127 @@
+#include "kernel.h"
+#include "drivers.h"
+#include "interrupts.h"
+#include "multiboot.h"
+#ifdef CONFIG_ELF
+#include "elf.h"
+#include "sipis_api.h"
+#endif
+
+#define VERSION "0.1"
+
+#ifdef CONFIG_ELF
+#define PROGRAM_BASE 0x400000u
+#define MAX_MODULES  8
+
+static const struct sipis_api api = { SIPIS_API_VERSION, console_write, console_dec };
+
+static void run_modules(const struct multiboot_info *mb)
+{
+    if (!(mb->flags & MB_INFO_MODS) || !mb->mods_count) {
+        console_write("ELF: no boot modules to run\n");
+        return;
+    }
+    if (!(mb->flags & MB_INFO_MEM) || mb->mods_count > MAX_MODULES) {
+        console_write("ELF: no memory info or too many modules\n");
+        return;
+    }
+
+    /* Copy the module list so a loaded program cannot overwrite it. */
+    uint32_t count = mb->mods_count;
+    struct multiboot_module mods[MAX_MODULES];
+    struct elf_range used[MAX_MODULES];
+    memcpy(mods, (const void *)mb->mods_addr, count * sizeof(mods[0]));
+    for (uint32_t i = 0; i < count; i++) {
+        used[i].start = mods[i].start;
+        used[i].end = mods[i].end;
+    }
+
+    /* mem_upper is in KiB, counted from 1 MiB. */
+    uint32_t kib = mb->mem_upper;
+    if (kib > 0x3F0000)
+        kib = 0x3F0000;
+    struct elf_range area = { PROGRAM_BASE, 0x100000 + kib * 1024 };
+
+    for (uint32_t i = 0; i < count; i++) {
+        uint32_t entry;
+        const char *err = elf_load((const void *)mods[i].start,
+                                   mods[i].end - mods[i].start,
+                                   area, used, count, &entry);
+        console_write("ELF: module ");
+        console_dec(i);
+        if (err) {
+            console_write(" rejected: ");
+            console_write(err);
+            console_write("\n");
+            continue;
+        }
+        console_write(" loaded, entry ");
+        console_hex(entry);
+        console_write("\n");
+        int code = ((sipis_entry_fn)entry)(&api);
+        console_write("ELF: program returned ");
+        console_dec((uint32_t)code);
+        console_write("\n");
+    }
+}
+#endif
+
+void kmain(uint32_t magic, const struct multiboot_info *mb)
+{
+    console_init();
+    gdt_init();
+#ifdef CONFIG_INTERRUPTS
+    idt_init();
+#endif
+
+    if (magic != MULTIBOOT_BOOT_MAGIC) {
+        console_write("SipisKernel: not started by a Multiboot loader\n");
+        return;
+    }
+
+#ifdef CONFIG_FRAMEBUFFER
+    int have_fb = fb_init(mb) == 0;
+#ifdef CONFIG_FB_TEST
+    if (have_fb)
+        fb_test_pattern();
+#endif
+#endif
+
+    console_write("SipisKernel " VERSION " (x86 32-bit)\n");
+#ifdef CONFIG_FRAMEBUFFER
+    console_write(have_fb ? "Framebuffer: ready\n" : "Framebuffer: not available\n");
+#endif
+    if (mb->flags & MB_INFO_MEM) {
+        console_write("Memory above 1 MiB: ");
+        console_dec(mb->mem_upper / 1024);
+        console_write(" MiB\n");
+    }
+
+#ifdef CONFIG_TIMER
+    timer_init(100);
+#endif
+#ifdef CONFIG_KEYBOARD
+    keyboard_init();
+#endif
+#ifdef CONFIG_INTERRUPTS
+    __asm__ volatile("sti");
+#endif
+
+#ifdef CONFIG_ELF
+    run_modules(mb);
+#endif
+
+#ifdef CONFIG_KEYBOARD
+    console_write("Keyboard echo ready. Type something:\n");
+#else
+    console_write("Idle.\n");
+#endif
+    for (;;) {
+#ifdef CONFIG_KEYBOARD
+        char c;
+        while ((c = keyboard_getchar()))
+            console_putc(c);
+#endif
+        __asm__ volatile("hlt");
+    }
+}

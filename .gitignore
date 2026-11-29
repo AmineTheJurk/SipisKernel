@@ -1,0 +1,5 @@
+build/
+include/generated/
+arch/x86-32/*.elf
+examples/*.elf
+.configcompile
