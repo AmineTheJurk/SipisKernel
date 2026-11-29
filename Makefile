@@ -61,6 +61,19 @@ obj-$(CONFIG_INTERRUPTS)  += $(ARCH_DIR)/isr.o $(ARCH_DIR)/idt.o
 obj-$(CONFIG_TIMER)       += drivers/timer.o
 obj-$(CONFIG_KEYBOARD)    += drivers/keyboard.o
 obj-$(CONFIG_ELF)         += kernel/elf.o
+obj-$(CONFIG_ETH)         += drivers/net/net.o drivers/net/pci.o
+obj-$(CONFIG_ETH_EM)      += drivers/net/if_em.o
+obj-$(CONFIG_ETH_RE)      += drivers/net/if_re.o
+obj-$(CONFIG_ETH_RL)      += drivers/net/if_rl.o
+obj-$(CONFIG_ETH_PCN)     += drivers/net/if_pcn.o
+obj-$(CONFIG_ETH_NE)      += drivers/net/if_ne.o
+obj-$(CONFIG_ETH_DC)      += drivers/net/if_dc.o
+obj-$(CONFIG_ETH_FXP)     += drivers/net/if_fxp.o
+obj-$(CONFIG_ETH_VIO)     += drivers/net/if_vio.o
+obj-$(CONFIG_ETH_VMX)     += drivers/net/if_vmx.o
+obj-$(CONFIG_ETH_HME)     += drivers/net/if_hme.o
+obj-$(CONFIG_ETH_GEM)     += drivers/net/if_gem.o
+obj-$(CONFIG_ETH_VR)      += drivers/net/if_vr.o
 
 OBJS := $(addprefix $(BUILD)/,$(obj-y))
 -include $(OBJS:.o=.d)
@@ -87,8 +100,12 @@ examples/hello.elf: examples/hello.c examples/hello.ld include/sipis_api.h
 	$(CC) $(CFLAGS) -c $< -o $(BUILD)/examples/hello.o
 	$(LD) -m elf_i386 -nostdlib -z noexecstack -T examples/hello.ld -o $@ $(BUILD)/examples/hello.o
 
+# Network card emulated by "make run", e.g. make run NIC=pcnet
+NIC ?= e1000
+
 run: compilenow example
-	qemu-system-i386 -kernel $(KERNEL) -initrd examples/hello.elf -serial stdio
+	qemu-system-i386 -kernel $(KERNEL) -initrd examples/hello.elf -serial stdio \
+	  -netdev user,id=net0 -device $(NIC),netdev=net0
 
 clean:
 	rm -rf $(BUILD) include/generated $(KERNEL) examples/hello.elf

@@ -4,12 +4,12 @@ set -eu
 cd "$(dirname "$0")/.."
 
 CONF=.configcompile
-NAMES=(); DEPS=(); DESCS=()
+NAMES=(); DEPS=(); DESCS=(); MENUS=()
 declare -A VAL
 
-while IFS='|' read -r name def dep desc; do
+while IFS='|' read -r name def dep desc sub; do
     [[ -z $name || $name == \#* ]] && continue
-    NAMES+=("$name"); DEPS+=("$dep"); DESCS+=("$desc")
+    NAMES+=("$name"); DEPS+=("$dep"); DESCS+=("$desc"); MENUS+=("$sub")
     VAL[$name]=$def
 done < <(tr -d '\r' < scripts/options.list)
 
@@ -76,20 +76,50 @@ enable() {
     return 0
 }
 
+# Does this option open a submenu?
+has_submenu() {
+    local m
+    for m in "${MENUS[@]}"; do [[ $m == "$1" ]] && return 0; done
+    return 1
+}
+
 menu() {
     if [[ ! -t 0 ]]; then echo "newconfig needs an interactive terminal." >&2; exit 1; fi
     load; resolve
-    local cur=0 count=${#NAMES[@]} msg="" dirty=0 key rest i mark ptr need
+    local page="" cur=0 back=0 msg="" dirty=0 key rest i n mark ptr extra count idx
+    local -a items
     while true; do
+        items=()
+        for i in "${!NAMES[@]}"; do [[ ${MENUS[$i]} == "$page" ]] && items+=("$i"); done
+        count=${#items[@]}
+        idx=${items[$cur]}
+
         printf '\033[H\033[2J'
-        echo "=== SipisKernel configuration (x86 32-bit) ==="
-        echo "Up/Down (or J/K): move   Y: enable   N: disable   S: save   E: exit"
+        if [[ -z $page ]]; then
+            echo "=== SipisKernel configuration (x86 32-bit) ==="
+            echo "Up/Down (J/K): move   Y: enable   N: disable   Enter: open submenu"
+            echo "S: save   E: exit"
+        else
+            echo "=== Ethernet drivers ==="
+            echo "Up/Down (J/K): move   Y: enable   N: disable   B: back"
+            echo "S: save   E: exit"
+        fi
         echo
-        for i in "${!NAMES[@]}"; do
+        for n in "${!items[@]}"; do
+            i=${items[$n]}
             mark=' '; [[ ${VAL[${NAMES[$i]}]} == y ]] && mark='*'
-            ptr=' ';  [[ $i -eq $cur ]] && ptr='>'
-            need="";  [[ -n ${DEPS[$i]} ]] && need="  (needs ${DEPS[$i]})"
-            printf ' %s [%s] %-12s %s%s\n' "$ptr" "$mark" "${NAMES[$i]}" "${DESCS[$i]}" "$need"
+            ptr=' ';  [[ $n -eq $cur ]] && ptr='>'
+            extra=""
+            if has_submenu "${NAMES[$i]}"; then
+                extra="  --->"
+            elif [[ -z $page && -n ${DEPS[$i]} ]]; then
+                extra="  (needs ${DEPS[$i]})"
+            fi
+            if [[ -z $page ]]; then
+                printf ' %s [%s] %-12s %s%s\n' "$ptr" "$mark" "${NAMES[$i]}" "${DESCS[$i]}" "$extra"
+            else
+                printf ' %s [%s] %s\n' "$ptr" "$mark" "${DESCS[$i]}"
+            fi
         done
         echo
         echo "$msg"
@@ -97,13 +127,21 @@ menu() {
         msg=""
         if [[ $key == $'\033' ]]; then
             rest=""; read -rsn2 -t 1 rest || true
-            case $rest in '[A'|'OA') key=k ;; '[B'|'OB') key=j ;; *) continue ;; esac
+            case $rest in
+                '[A'|'OA') key=k ;;
+                '[B'|'OB') key=j ;;
+                '[C'|'OC') key="" ;;
+                '[D'|'OD') key=b ;;
+                *) continue ;;
+            esac
         fi
         case $key in
             k|K) cur=$(( (cur + count - 1) % count )) ;;
             j|J) cur=$(( (cur + 1) % count )) ;;
-            y|Y) enable "$cur"; dirty=1; cur=$(( (cur + 1) % count )) ;;
-            n|N) VAL[${NAMES[$cur]}]=n; resolve; dirty=1; cur=$(( (cur + 1) % count )) ;;
+            y|Y) enable "$idx"; dirty=1; cur=$(( (cur + 1) % count )) ;;
+            n|N) VAL[${NAMES[$idx]}]=n; resolve; dirty=1; cur=$(( (cur + 1) % count )) ;;
+            "")  if has_submenu "${NAMES[$idx]}"; then page=${NAMES[$idx]}; back=$cur; cur=0; fi ;;
+            b|B) if [[ -n $page ]]; then page=""; cur=$back; fi ;;
             s|S) save; dirty=0; msg="Saved to $CONF" ;;
             e|E) break ;;
         esac

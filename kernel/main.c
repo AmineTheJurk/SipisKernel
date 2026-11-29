@@ -2,6 +2,9 @@
 #include "drivers.h"
 #include "interrupts.h"
 #include "multiboot.h"
+#ifdef CONFIG_ETH
+#include "net.h"
+#endif
 #ifdef CONFIG_ELF
 #include "elf.h"
 #include "sipis_api.h"
@@ -105,6 +108,10 @@ void kmain(uint32_t magic, const struct multiboot_info *mb)
 #endif
 #ifdef CONFIG_INTERRUPTS
     __asm__ volatile("sti");
+#endif
+
+#ifdef CONFIG_ETH
+    net_init();
 #endif
 
 #ifdef CONFIG_ELF
