@@ -52,28 +52,30 @@ compilenow:
 
 -include $(BUILD)/config.mk
 
-obj-y := $(ARCH_DIR)/boot.o $(ARCH_DIR)/gdt.o kernel/main.o kernel/console.o kernel/string.o
-obj-$(CONFIG_SERIAL)      += drivers/serial.o
-obj-$(CONFIG_VGA_TEXT)    += drivers/vga.o
-obj-$(CONFIG_FRAMEBUFFER) += drivers/framebuffer.o drivers/font.o
-obj-$(CONFIG_FB_BOCHS)    += drivers/bochs_vbe.o
-obj-$(CONFIG_INTERRUPTS)  += $(ARCH_DIR)/isr.o $(ARCH_DIR)/idt.o
-obj-$(CONFIG_TIMER)       += drivers/timer.o
-obj-$(CONFIG_KEYBOARD)    += drivers/keyboard.o
-obj-$(CONFIG_ELF)         += kernel/elf.o
-obj-$(CONFIG_ETH)         += drivers/net/net.o drivers/net/pci.o
-obj-$(CONFIG_ETH_EM)      += drivers/net/if_em.o
-obj-$(CONFIG_ETH_RE)      += drivers/net/if_re.o
-obj-$(CONFIG_ETH_RL)      += drivers/net/if_rl.o
-obj-$(CONFIG_ETH_PCN)     += drivers/net/if_pcn.o
-obj-$(CONFIG_ETH_NE)      += drivers/net/if_ne.o
-obj-$(CONFIG_ETH_DC)      += drivers/net/if_dc.o
-obj-$(CONFIG_ETH_FXP)     += drivers/net/if_fxp.o
-obj-$(CONFIG_ETH_VIO)     += drivers/net/if_vio.o
-obj-$(CONFIG_ETH_VMX)     += drivers/net/if_vmx.o
-obj-$(CONFIG_ETH_HME)     += drivers/net/if_hme.o
-obj-$(CONFIG_ETH_GEM)     += drivers/net/if_gem.o
-obj-$(CONFIG_ETH_VR)      += drivers/net/if_vr.o
+# Always built
+obj-y := $(ARCH_DIR)/boot.o $(ARCH_DIR)/gdt.o $(ARCH_DIR)/idt.o $(ARCH_DIR)/isr.o
+obj-y += kernel/main.o kernel/console.o kernel/elf.o lib/string.o
+obj-y += drivers/serial/serial.o drivers/video/vga.o
+obj-y += drivers/input/keyboard.o drivers/timer/timer.o
+
+# Graphics
+obj-$(CONFIG_FRAMEBUFFER) += drivers/video/framebuffer.o drivers/video/font.o
+obj-$(CONFIG_FB_BOCHS)    += drivers/video/bochs_vbe.o
+
+# Networking
+obj-$(CONFIG_ETH)         += drivers/pci/pci.o drivers/net/net.o
+obj-$(CONFIG_ETH_EM)      += drivers/net/ethernet/if_em.o
+obj-$(CONFIG_ETH_RE)      += drivers/net/ethernet/if_re.o
+obj-$(CONFIG_ETH_RL)      += drivers/net/ethernet/if_rl.o
+obj-$(CONFIG_ETH_PCN)     += drivers/net/ethernet/if_pcn.o
+obj-$(CONFIG_ETH_NE)      += drivers/net/ethernet/if_ne.o
+obj-$(CONFIG_ETH_DC)      += drivers/net/ethernet/if_dc.o
+obj-$(CONFIG_ETH_FXP)     += drivers/net/ethernet/if_fxp.o
+obj-$(CONFIG_ETH_VIO)     += drivers/net/ethernet/if_vio.o
+obj-$(CONFIG_ETH_VMX)     += drivers/net/ethernet/if_vmx.o
+obj-$(CONFIG_ETH_HME)     += drivers/net/ethernet/if_hme.o
+obj-$(CONFIG_ETH_GEM)     += drivers/net/ethernet/if_gem.o
+obj-$(CONFIG_ETH_VR)      += drivers/net/ethernet/if_vr.o
 
 OBJS := $(addprefix $(BUILD)/,$(obj-y))
 -include $(OBJS:.o=.d)

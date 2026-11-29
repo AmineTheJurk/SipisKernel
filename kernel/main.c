@@ -5,14 +5,11 @@
 #ifdef CONFIG_ETH
 #include "net.h"
 #endif
-#ifdef CONFIG_ELF
 #include "elf.h"
 #include "sipis_api.h"
-#endif
 
 #define VERSION "0.1"
 
-#ifdef CONFIG_ELF
 #define PROGRAM_BASE 0x400000u
 #define MAX_MODULES  8
 
@@ -67,15 +64,12 @@ static void run_modules(const struct multiboot_info *mb)
         console_write("\n");
     }
 }
-#endif
 
 void kmain(uint32_t magic, const struct multiboot_info *mb)
 {
     console_init();
     gdt_init();
-#ifdef CONFIG_INTERRUPTS
     idt_init();
-#endif
 
     if (magic != MULTIBOOT_BOOT_MAGIC) {
         console_write("SipisKernel: not started by a Multiboot loader\n");
@@ -100,35 +94,21 @@ void kmain(uint32_t magic, const struct multiboot_info *mb)
         console_write(" MiB\n");
     }
 
-#ifdef CONFIG_TIMER
     timer_init(100);
-#endif
-#ifdef CONFIG_KEYBOARD
     keyboard_init();
-#endif
-#ifdef CONFIG_INTERRUPTS
     __asm__ volatile("sti");
-#endif
 
 #ifdef CONFIG_ETH
     net_init();
 #endif
 
-#ifdef CONFIG_ELF
     run_modules(mb);
-#endif
 
-#ifdef CONFIG_KEYBOARD
     console_write("Keyboard echo ready. Type something:\n");
-#else
-    console_write("Idle.\n");
-#endif
     for (;;) {
-#ifdef CONFIG_KEYBOARD
         char c;
         while ((c = keyboard_getchar()))
             console_putc(c);
-#endif
         __asm__ volatile("hlt");
     }
 }

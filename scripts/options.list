@@ -1,15 +1,11 @@
-# NAME|default|depends on|description
-SERIAL|y||Serial port (COM1) output
-VGA_TEXT|y||VGA text mode console
-FRAMEBUFFER|y||Framebuffer driver and text console
-FB_BOCHS|y|FRAMEBUFFER|Bochs/QEMU video adapter driver
-FB_TEST|y|FRAMEBUFFER|Colour bars at boot
-INTERRUPTS|y||Interrupts and CPU exception handling
-TIMER|y|INTERRUPTS|PIT timer (100 Hz)
-KEYBOARD|y|INTERRUPTS|PS/2 keyboard driver
-ELF|y||ELF32 binary support (runs boot modules)
-ETH|y||Ethernet drivers
-# name|default|depends on|description|submenu   (sorted by vendor)
+# NAME|default|depends on|description|submenu
+# Only optional features are listed. The essentials (console output, interrupts,
+# timer, keyboard, ELF loading) are always built.
+FRAMEBUFFER|y||Graphics (framebuffer)
+FB_BOCHS|y|FRAMEBUFFER|Bochs/QEMU video adapter driver|FRAMEBUFFER
+FB_TEST|y|FRAMEBUFFER|Colour bars at boot|FRAMEBUFFER
+ETH|y||Networking (Ethernet drivers)
+# Ethernet drivers, sorted by vendor
 ETH_PCN|y|ETH|AMD        pcn  PCnet-PCI          [QEMU pcnet]|ETH
 ETH_DC|y|ETH|DEC        dc   21x4x Tulip        [QEMU tulip]|ETH
 ETH_EM|y|ETH|Intel      em   PRO/1000           [QEMU e1000]|ETH

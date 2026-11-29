@@ -2,9 +2,9 @@
 
 A small 32-bit x86 kernel (Multiboot 1). It is a kernel only: no shell, no user space.
 
-Projects That Use SipisKernel : 
-[SipisOS](https://github.com/AmineTheJurk/SipisOS)
+## Projects That Use SipisKernel
 
+- [SipisOS](https://github.com/AmineTheJurk/SipisOS)
 
 ## Build
 
@@ -49,17 +49,36 @@ protection, so only run code you trust.
 Uses the mode set by the bootloader if there is one, otherwise the
 Bochs/QEMU video adapter at 800x600x32.
 
+## Configuration
+
+`make newconfig` lists only optional features, grouped in submenus (Enter opens
+one, B goes back):
+
+- **Graphics:** framebuffer, Bochs/QEMU video driver, boot colour bars
+- **Networking:** Ethernet drivers, sorted by vendor
+
+Serial and VGA text output, interrupts, the timer, the keyboard and the ELF
+loader are always built.
+
 ## Layout
 
-    arch/x86-32/  boot code, linker script, GDT, IDT
-    kernel/       entry, console, ELF loader
-    drivers/      serial, VGA text, framebuffer, timer, keyboard
-    scripts/      configuration menu and option list
-    examples/     sample ELF program
+    arch/x86-32/            boot code, linker script, GDT, IDT
+    kernel/                 entry, console, ELF loader
+    lib/                    memory and string routines
+    drivers/serial/         serial port
+    drivers/video/          VGA text, framebuffer, font
+    drivers/input/          keyboard
+    drivers/timer/          timer
+    drivers/pci/            PCI bus
+    drivers/net/            network core
+    drivers/net/ethernet/   Ethernet drivers
+    include/                headers
+    scripts/                configuration menu and option list
+    examples/               sample ELF program
 
 ## Ethernet
 
-Open **Ethernet drivers** in `make newconfig` to pick drivers. Each one is a
+Open **Networking** in `make newconfig` to pick drivers. Each one is a
 small polled rewrite based on the OpenBSD driver of the same name, with the
 original notices kept at the top of the file. At boot the kernel drives the
 first supported card and sends one ARP request to check it.
