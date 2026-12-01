@@ -43,6 +43,30 @@ static const struct nic_driver *const drivers[] = {
 #ifdef CONFIG_ETH_VR
     &vr_driver,
 #endif
+#ifdef CONFIG_ETH_SIS
+    &sis_driver,
+#endif
+#ifdef CONFIG_ETH_STE
+    &ste_driver,
+#endif
+#ifdef CONFIG_ETH_VTE
+    &vte_driver,
+#endif
+#ifdef CONFIG_ETH_MTD
+    &mtd_driver,
+#endif
+#ifdef CONFIG_ETH_WB
+    &wb_driver,
+#endif
+#ifdef CONFIG_ETH_NFE
+    &nfe_driver,
+#endif
+#ifdef CONFIG_ETH_SE
+    &se_driver,
+#endif
+#ifdef CONFIG_ETH_STGE
+    &stge_driver,
+#endif
     NULL
 };
 

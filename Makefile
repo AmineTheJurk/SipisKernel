@@ -76,6 +76,14 @@ obj-$(CONFIG_ETH_VMX)     += drivers/net/ethernet/if_vmx.o
 obj-$(CONFIG_ETH_HME)     += drivers/net/ethernet/if_hme.o
 obj-$(CONFIG_ETH_GEM)     += drivers/net/ethernet/if_gem.o
 obj-$(CONFIG_ETH_VR)      += drivers/net/ethernet/if_vr.o
+obj-$(CONFIG_ETH_SIS)      += drivers/net/ethernet/if_sis.o
+obj-$(CONFIG_ETH_STE)      += drivers/net/ethernet/if_ste.o
+obj-$(CONFIG_ETH_VTE)      += drivers/net/ethernet/if_vte.o
+obj-$(CONFIG_ETH_MTD)      += drivers/net/ethernet/if_mtd.o
+obj-$(CONFIG_ETH_WB)       += drivers/net/ethernet/if_wb.o
+obj-$(CONFIG_ETH_NFE)      += drivers/net/ethernet/if_nfe.o
+obj-$(CONFIG_ETH_SE)       += drivers/net/ethernet/if_se.o
+obj-$(CONFIG_ETH_STGE)     += drivers/net/ethernet/if_stge.o
 
 OBJS := $(addprefix $(BUILD)/,$(obj-y))
 -include $(OBJS:.o=.d)
