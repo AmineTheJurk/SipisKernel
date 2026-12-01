@@ -26,7 +26,9 @@ struct nic_driver {
 
 extern const struct nic_driver em_driver, re_driver, rl_driver, pcn_driver,
     ne_driver, dc_driver, fxp_driver, vio_driver, vmx_driver, hme_driver,
-    gem_driver, vr_driver;
+    gem_driver, vr_driver,
+    sis_driver, ste_driver, vte_driver, mtd_driver, wb_driver, nfe_driver,
+    se_driver, stge_driver;
 
 void net_init(void);
 
@@ -57,6 +59,8 @@ static inline void barrier(void) { __asm__ volatile("" : : : "memory"); }
 static inline uint32_t phys(const void *p) { return (uint32_t)(uintptr_t)p; }
 static inline uint32_t mmio_r32(uint32_t a) { return *(volatile uint32_t *)(uintptr_t)a; }
 static inline void mmio_w32(uint32_t a, uint32_t v) { *(volatile uint32_t *)(uintptr_t)a = v; }
+static inline void mmio_w8(uint32_t a, uint8_t v) { *(volatile uint8_t *)(uintptr_t)a = v; }
+static inline void mmio_w16(uint32_t a, uint16_t v) { *(volatile uint16_t *)(uintptr_t)a = v; }
 
 /* Copy a received frame out, clamped to the caller's buffer. */
 static inline int nic_copy(void *dst, uint32_t max, const void *src, uint32_t len)

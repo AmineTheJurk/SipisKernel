@@ -88,6 +88,7 @@ menu() {
     load; resolve
     local page="" title="" cur=0 back=0 msg="" dirty=0 key rest i n mark ptr extra count idx
     local -a items
+    local top=0 view lines last
     while true; do
         items=()
         for i in "${!NAMES[@]}"; do [[ ${MENUS[$i]} == "$page" ]] && items+=("$i"); done
@@ -105,7 +106,17 @@ menu() {
             echo "S: save   E: exit"
         fi
         echo
-        for n in "${!items[@]}"; do
+        # Long pages scroll so the header stays on screen.
+        lines=$(stty size 2>/dev/null | cut -d' ' -f1) || lines=""
+        [[ $lines =~ ^[0-9]+$ && $lines -gt 0 ]] || lines=24
+        view=$(( lines - 9 )); (( view < 5 )) && view=5
+        (( cur < top )) && top=$cur
+        (( cur >= top + view )) && top=$(( cur - view + 1 ))
+        (( top + view > count )) && top=$(( count - view ))
+        (( top < 0 )) && top=0
+        last=$(( top + view )); (( last > count )) && last=$count
+        if (( top > 0 )); then echo "     (more above)"; fi
+        for (( n = top; n < last; n++ )); do
             i=${items[$n]}
             mark=' '; [[ ${VAL[${NAMES[$i]}]} == y ]] && mark='*'
             ptr=' ';  [[ $n -eq $cur ]] && ptr='>'
@@ -113,6 +124,7 @@ menu() {
             if has_submenu "${NAMES[$i]}"; then extra="  --->"; fi
             printf ' %s [%s] %s%s\n' "$ptr" "$mark" "${DESCS[$i]}" "$extra"
         done
+        if (( last < count )); then echo "     (more below)"; fi
         echo
         if [[ -z $page ]]; then
             echo "Always built: console, interrupts, timer, keyboard, ELF loader"

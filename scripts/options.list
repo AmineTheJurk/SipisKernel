@@ -10,11 +10,19 @@ ETH_PCN|y|ETH|AMD        pcn  PCnet-PCI          [QEMU pcnet]|ETH
 ETH_DC|y|ETH|DEC        dc   21x4x Tulip        [QEMU tulip]|ETH
 ETH_EM|y|ETH|Intel      em   PRO/1000           [QEMU e1000]|ETH
 ETH_FXP|y|ETH|Intel      fxp  PRO/100            [QEMU i82559er]|ETH
+ETH_MTD|y|ETH|Myson      mtd  MTD8xx             [not in QEMU]|ETH
 ETH_NE|y|ETH|NE2000     ne   PCI clones         [QEMU ne2k_pci]|ETH
+ETH_NFE|y|ETH|NVIDIA     nfe  nForce             [not in QEMU]|ETH
+ETH_VTE|y|ETH|RDC        vte  R6040              [not in QEMU]|ETH
 ETH_RE|y|ETH|Realtek    re   8139C+             [QEMU rtl8139]|ETH
 ETH_RL|y|ETH|Realtek    rl   8139               [QEMU rtl8139]|ETH
+ETH_SE|y|ETH|SiS        se   190/191            [not in QEMU]|ETH
+ETH_SIS|y|ETH|SiS        sis  900, NS DP83815    [not in QEMU]|ETH
 ETH_GEM|y|ETH|Sun        gem  GEM / Apple GMAC   [QEMU sungem]|ETH
 ETH_HME|y|ETH|Sun        hme  Happy Meal         [QEMU sunhme]|ETH
+ETH_STE|y|ETH|Sundance   ste  ST201              [not in QEMU]|ETH
+ETH_STGE|y|ETH|Sundance   stge TC9021 gigabit     [not in QEMU]|ETH
 ETH_VR|y|ETH|VIA        vr   Rhine              [not in QEMU]|ETH
 ETH_VIO|y|ETH|VirtIO     vio  virtio-net         [QEMU virtio-net-pci]|ETH
 ETH_VMX|y|ETH|VMware     vmx  vmxnet3            [QEMU vmxnet3]|ETH
+ETH_WB|y|ETH|Winbond    wb   W89C840F           [not in QEMU]|ETH

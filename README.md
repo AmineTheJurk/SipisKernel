@@ -94,10 +94,20 @@ first supported card and sends one ARP request to check it.
     make run NIC=sunhme         # hme
     make run NIC=sungem         # gem
 
-The vr (VIA Rhine) driver has no QEMU model, so it needs real hardware.
-The pcn, rl, re, dc and vr notices include the old BSD advertising clause; the others
-have their own terms. Check them before redistributing: those files are not
-covered by this repository's MIT licence alone.
+These drivers have no QEMU model, so they need real hardware:
+
+    vr (VIA Rhine)            sis (SiS 900, NS DP83815)   se (SiS 190/191)
+    ste (Sundance ST201)      stge (Sundance TC9021)      nfe (NVIDIA nForce)
+    vte (RDC R6040)           mtd (Myson MTD8xx)          wb (Winbond W89C840F)
+
+sis, ste, vte, mtd, wb, nfe, se and stge leave link speed and duplex at the
+chip's defaults, which may be enough to stop some of them working. sis does
+not support SiS 630E/630S on-board chips.
+
+The pcn, rl, re, dc, vr, sis, ste, wb and se notices include the old BSD
+advertising clause; the others have their own terms. Check them before
+redistributing: those files are not covered by this repository's MIT licence
+alone.
 
 There is no TCP/IP stack. These
 drivers have not been tested on real hardware.
