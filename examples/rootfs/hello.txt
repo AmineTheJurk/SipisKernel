@@ -1,0 +1,2 @@
+Hello from an ext2 disk!
+This file lives on a Linux-style filesystem, mounted read only at /mnt.
