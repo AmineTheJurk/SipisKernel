@@ -109,6 +109,9 @@ void kmain(uint32_t magic, const struct multiboot_info *mb)
         char c;
         while ((c = keyboard_getchar()))
             console_putc(c);
+#ifdef CONFIG_FRAMEBUFFER
+        fb_flush();
+#endif
         __asm__ volatile("hlt");
     }
 }

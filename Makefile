@@ -61,6 +61,8 @@ obj-y += drivers/input/keyboard.o drivers/timer/timer.o
 # Graphics
 obj-$(CONFIG_FRAMEBUFFER) += drivers/video/framebuffer.o drivers/video/font.o
 obj-$(CONFIG_FB_BOCHS)    += drivers/video/bochs_vbe.o
+obj-$(CONFIG_FB_VIRTIOGPU) += drivers/video/virtio_gpu.o
+obj-$(CONFIG_FB_INTEL)    += drivers/video/intel_gpu.o
 
 # Networking
 obj-$(CONFIG_ETH)         += drivers/pci/pci.o drivers/net/net.o

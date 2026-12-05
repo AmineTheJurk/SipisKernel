@@ -8,9 +8,18 @@
 #define FG 0xE0E0E0
 #define BG 0x101820
 
+static void (*flush_hook)(void);
 static uint8_t *fb;
 static uint32_t width, height, pitch, bytes_pp;
 static uint32_t cx, cy, top;     /* cursor in pixels; top of the text area */
+
+void fb_set_flush(void (*fn)(void)) { flush_hook = fn; }
+
+void fb_flush(void)
+{
+    if (flush_hook)
+        flush_hook();
+}
 
 int fb_active(void)
 {
@@ -65,10 +74,18 @@ int fb_init(const struct multiboot_info *mb)
         return 0;
 #ifdef CONFIG_FB_BOCHS
     /* 2) QEMU's -kernel loader sets no mode, so program the adapter. */
-    return bochs_vbe_init(800, 600);
-#else
-    return -1;
+    if (bochs_vbe_init(800, 600) == 0)
+        return 0;
 #endif
+#ifdef CONFIG_FB_VIRTIOGPU
+    if (virtio_gpu_init() == 0)
+        return 0;
+#endif
+#ifdef CONFIG_FB_INTEL
+    if (intel_gpu_init() == 0)
+        return 0;
+#endif
+    return -1;
 }
 
 void fb_test_pattern(void)
