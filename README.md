@@ -76,6 +76,25 @@ loader are always built.
     scripts/                configuration menu and option list
     examples/               sample ELF program
 
+## Graphics
+
+Open **Graphics** in `make newconfig`. The kernel uses a mode the bootloader
+already set; otherwise it tries these, in order:
+
+    make run                    # QEMU default VGA: Bochs driver
+    qemu-system-i386 ... -device virtio-vga   # virtio-gpu driver (2D only)
+
+Intel integrated graphics: the driver does not set a mode. It reads the
+screen mode the firmware or bootloader left on pipe A (size, pitch, address)
+and draws into it, so it only works if a 32-bit linear, untiled mode is
+already on and the card's memory is below 4 GiB. It handles neither
+multiple screens nor Valleyview/Cherryview chips, and there is no 3D or
+acceleration. It, like the others here, has not been tried on real hardware.
+The virtio-gpu driver was not run either (nothing here can boot a kernel).
+
+Real mode setting and 3D for Intel, AMD or NVIDIA need far more than this
+kernel has (memory management, firmware, interrupts), so they are not included.
+
 ## Ethernet
 
 Open **Networking** in `make newconfig` to pick drivers. Each one is a

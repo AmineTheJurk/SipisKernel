@@ -25,6 +25,9 @@ void console_write(const char *s)
 {
     while (*s)
         console_putc(*s++);
+#ifdef CONFIG_FRAMEBUFFER
+    fb_flush();
+#endif
 }
 
 void console_dec(uint32_t v)

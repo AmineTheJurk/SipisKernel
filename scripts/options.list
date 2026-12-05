@@ -3,6 +3,8 @@
 # timer, keyboard, ELF loading) are always built.
 FRAMEBUFFER|y||Graphics (framebuffer)
 FB_BOCHS|y|FRAMEBUFFER|Bochs/QEMU video adapter driver|FRAMEBUFFER
+FB_VIRTIOGPU|y|FRAMEBUFFER|virtio-gpu (QEMU virtio-vga)|FRAMEBUFFER
+FB_INTEL|y|FRAMEBUFFER|Intel integrated graphics (keeps the boot mode)|FRAMEBUFFER
 FB_TEST|y|FRAMEBUFFER|Colour bars at boot|FRAMEBUFFER
 ETH|y||Networking (Ethernet drivers)
 # Ethernet drivers, sorted by vendor
