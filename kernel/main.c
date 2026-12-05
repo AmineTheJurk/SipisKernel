@@ -7,6 +7,9 @@
 #endif
 #include "elf.h"
 #include "sipis_api.h"
+#ifdef CONFIG_FS
+#include "vfs.h"
+#endif
 
 #define VERSION "0.1"
 
@@ -44,6 +47,14 @@ static void run_modules(const struct multiboot_info *mb)
 
     for (uint32_t i = 0; i < count; i++) {
         uint32_t entry;
+#if defined(CONFIG_FS) && defined(CONFIG_FS_EXT2)
+        if (fs_is_image(mods[i].start, mods[i].end)) {
+            console_write("ELF: module ");
+            console_dec(i);
+            console_write(" is a disk image, not a program\n");
+            continue;
+        }
+#endif
         const char *err = elf_load((const void *)mods[i].start,
                                    mods[i].end - mods[i].start,
                                    area, used, count, &entry);
@@ -97,6 +108,10 @@ void kmain(uint32_t magic, const struct multiboot_info *mb)
     timer_init(100);
     keyboard_init();
     __asm__ volatile("sti");
+
+#ifdef CONFIG_FS
+    fs_boot(mb, "SipisKernel");
+#endif
 
 #ifdef CONFIG_ETH
     net_init();

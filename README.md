@@ -71,10 +71,35 @@ loader are always built.
     drivers/timer/          timer
     drivers/pci/            PCI bus
     drivers/net/            network core
+    drivers/block/          memory and ATA disks
+    fs/                     virtual filesystem, ramfs, ext2
+    tests/                  filesystem test
     drivers/net/ethernet/   Ethernet drivers
     include/                headers
     scripts/                configuration menu and option list
     examples/               sample ELF program
+
+## Filesystems
+
+Open **Filesystems** in `make newconfig`. The root `/` is a Unix-style tree kept
+in memory (so it is lost on reboot): `/bin /dev /etc /home /mnt /root /tmp /usr
+/var`, with `/etc/passwd`, `/dev/null` and `/dev/zero`. Files have a type, an
+owner and permission bits (0644 and so on) that are stored and shown, but not
+enforced, because the kernel has a single user. A file holds at most 12 KiB.
+
+ext2, the classic Linux filesystem, is read only and appears under `/mnt`. It
+is found on a boot module, or on an ATA hard disk (PIO), whole or in one of
+the four MBR partitions. It handles 1-4 KiB blocks, big and sparse files and
+symbolic links. ext3/ext4 disks with a journal, extents or other newer
+features are refused. Writing to ext2 is not supported.
+
+    make disk                   # builds disk.img from examples/rootfs (needs mke2fs)
+    make run DISK=disk.img      # attaches it as an ATA disk
+    make fstest                 # checks the filesystem code on this computer (Linux)
+
+The ext2 and ramfs code is tested against real images made by `mke2fs` (both
+block sizes, 30 MiB files that need triple indirect blocks, sparse files). The
+ATA driver and the boot code are not: they have not been run on a PC or in QEMU.
 
 ## Graphics
 

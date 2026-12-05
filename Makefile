@@ -24,7 +24,7 @@ CFLAGS := -m32 -march=i686 -std=gnu11 -O2 -Wall -Wextra \
           -fno-asynchronous-unwind-tables -fcf-protection=none \
           -mgeneral-regs-only -Iinclude -MMD -MP
 
-.PHONY: help newconfig oldconfigfile compilenow link example run clean distclean
+.PHONY: fstest disk help newconfig oldconfigfile compilenow link example run clean distclean
 
 help:
 	@echo "SipisKernel targets:"
@@ -63,6 +63,10 @@ obj-$(CONFIG_FRAMEBUFFER) += drivers/video/framebuffer.o drivers/video/font.o
 obj-$(CONFIG_FB_BOCHS)    += drivers/video/bochs_vbe.o
 obj-$(CONFIG_FB_VIRTIOGPU) += drivers/video/virtio_gpu.o
 obj-$(CONFIG_FB_INTEL)    += drivers/video/intel_gpu.o
+
+# Filesystems
+obj-$(CONFIG_FS)          += fs/vfs.o fs/ramfs.o kernel/fs_boot.o drivers/block/blk.o
+obj-$(CONFIG_FS_EXT2)     += fs/ext2.o
 
 # Networking
 obj-$(CONFIG_ETH)         += drivers/pci/pci.o drivers/net/net.o
@@ -115,9 +119,28 @@ examples/hello.elf: examples/hello.c examples/hello.ld include/sipis_api.h
 # Network card emulated by "make run", e.g. make run NIC=pcnet
 NIC ?= e1000
 
+# Optional ext2 disk image for "make run", e.g. make disk && make run DISK=disk.img
+DISK ?=
+DISKARGS := $(if $(DISK),-drive file=$(DISK),format=raw,if=ide)
+
+# Makes a 16 MiB ext2 image from the files in examples/rootfs (needs mke2fs)
+disk:
+	@command -v mke2fs >/dev/null || { echo "mke2fs not found (install e2fsprogs)" >&2; exit 1; }
+	rm -f disk.img && truncate -s 16M disk.img
+	mke2fs -q -t ext2 -d examples/rootfs disk.img
+	@echo "Made disk.img. Boot it with: make run DISK=disk.img"
+
 run: compilenow example
 	qemu-system-i386 -kernel $(KERNEL) -initrd examples/hello.elf -serial stdio \
-	  -netdev user,id=net0 -device $(NIC),netdev=net0
+	  -netdev user,id=net0 -device $(NIC),netdev=net0 $(DISKARGS)
+
+# Checks the filesystem code on this computer (Linux): make fstest
+fstest:
+	@mkdir -p $(BUILD)
+	gcc -std=gnu11 -g -Wall -Wextra -fsanitize=address,undefined -fno-sanitize-recover \
+	  -Iinclude -DVFS_HOST tests/fs_host.c fs/vfs.c fs/ramfs.c drivers/block/blk.c -o $(BUILD)/fstest \
+	  fs/ext2.c
+	./$(BUILD)/fstest
 
 clean:
 	rm -rf $(BUILD) include/generated $(KERNEL) examples/hello.elf
